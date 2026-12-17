@@ -97,17 +97,19 @@ fi
 
 log_info "[verify:${SUITE_NAME}] Checking Vulkan loader ICD enumeration (Lavapipe software smoke test)..."
 export PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1
-vk_summary="$(vulkaninfo --summary 2>&1 || true)"
-printf '%s\n' "${vk_summary}" | grep -q "llvmpipe" || \
-  die "vulkaninfo --summary did not enumerate Lavapipe (llvmpipe) in clean ${SUITE_NAME} rootfs"
-printf '%s\n' "${vk_summary}" | grep -q "VK_LAYER_MESA_device_select" || \
-  die "vulkaninfo --summary did not register VK_LAYER_MESA_device_select"
+if ! vk_summary="$(vulkaninfo --summary 2>&1)"; then
+  die "vulkaninfo --summary failed in ${SUITE_NAME}: ${vk_summary}"
+fi
+[[ "${vk_summary}" == *llvmpipe* ]] || \
+  die "Lavapipe missing in ${SUITE_NAME}: ${vk_summary}"
+[[ "${vk_summary}" == *VK_LAYER_MESA_device_select* ]] || \
+  die "Mesa device-select layer missing in ${SUITE_NAME}: ${vk_summary}"
 
 log_info "[verify:${SUITE_NAME}] Simulating reverse-dependency installation (mpv + libva2 with --no-remove)..."
 mpv_sim="$(apt-get -s --no-remove install mpv libva2 2>&1)"
-printf '%s\n' "${mpv_sim}" | grep -qE '^Inst libva2 |libva2 is already the newest version' || \
+grep -qE '^Inst libva2 |libva2 is already the newest version' <<< "${mpv_sim}" || \
   die "Reverse-dependency check did not select libva2 cleanly: ${mpv_sim}"
-if printf '%s\n' "${mpv_sim}" | grep -q '^Remv '; then
+if grep -q '^Remv ' <<< "${mpv_sim}"; then
   die "Reverse-dependency check attempted to remove installed packages: ${mpv_sim}"
 fi
 
