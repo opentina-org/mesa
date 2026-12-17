@@ -1,0 +1,28 @@
+From 65f83a8165ad50c7525281726b69ff562e7deb5e Mon Sep 17 00:00:00 2001
+From: Frank Binns <frank.binns@imgtec.com>
+Date: Fri, 11 Dec 2026 08:25:35 +0000
+Subject: [PATCH] pvr: advertise support for transformFeedbackQueries
+
+Fixes: b61ae0073c18 ("pvr: advertise VK_EXT_transform_feedback")
+Reviewed-by: Valentine Burley <valentine.burley@collabora.com>
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/42484>
+---
+ src/imagination/vulkan/pvr_physical_device.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/imagination/vulkan/pvr_physical_device.c b/src/imagination/vulkan/pvr_physical_device.c
+index ccacf73bdbef..6e3797c02554 100644
+--- a/src/imagination/vulkan/pvr_physical_device.c
++++ b/src/imagination/vulkan/pvr_physical_device.c
+@@ -1011,7 +1011,7 @@ static bool pvr_physical_device_get_properties(
+       .maxTransformFeedbackStreamDataSize = PVR_XFB_MAX_DATA_SIZE,
+       .maxTransformFeedbackBufferDataSize = PVR_XFB_MAX_DATA_SIZE,
+       .maxTransformFeedbackBufferDataStride = PVR_XFB_MAX_DATA_STRIDE,
+-      .transformFeedbackQueries = false,
++      .transformFeedbackQueries = true,
+       .transformFeedbackStreamsLinesTriangles = false,
+       .transformFeedbackRasterizationStreamSelect = false,
+       .transformFeedbackDraw = true,
+-- 
+GitLab
+

@@ -1,0 +1,25 @@
+# Trimmed Mesa Meson configuration for OpenTina ARM64 platforms (Allwinner A733 / PowerVR BXM-4-64 MC1).
+# Keeps only hardware Zink + PowerVR Vulkan and LLVM software fallback (llvmpipe / lavapipe).
+--prefix=/usr
+--libdir=lib/aarch64-linux-gnu
+--buildtype=release
+-Db_ndebug=true
+-Dplatforms=x11,wayland
+-Dgallium-drivers=zink,llvmpipe,softpipe
+-Dvulkan-drivers=imagination,swrast
+-Dvulkan-layers=device-select
+-Degl=enabled
+-Dgbm=enabled
+-Dglvnd=enabled
+-Dglx=dri
+-Dgles1=disabled
+-Dgles2=enabled
+-Dopengl=true
+-Dllvm=enabled
+-Dgallium-rusticl=false
+-Dgallium-va=disabled
+-Dvideo-codecs=
+-Dteflon=false
+-Dvalgrind=disabled
+-Dlmsensors=disabled
+-Dbuild-tests=false

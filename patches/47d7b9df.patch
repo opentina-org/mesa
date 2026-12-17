@@ -1,0 +1,47 @@
+From 47d7b9df4c11fa8d273c09da8f6cd37fa2484dc5 Mon Sep 17 00:00:00 2001
+From: Leon Perianu <leon.perianu@imgtec.com>
+Date: Thu, 1 Oct 2026 13:39:17 +0300
+Subject: [PATCH] pvr: Advertise VK_FORMAT_A2R10G10B10_UNORM format support
+
+The format VK_FORMAT_A2R10G10B10_UNORM_PACK32 maps to
+PIPE_FORMAT_B10G10R10A2_UNORM through vk_format_to_pipe_format().
+Advertise the corresponding PIPE_FORMAT_B10G10R10A2_UNORM capabilities
+so format reports VK_FORMAT_A2R10G10B10_UNORM_PACK32 as
+supported.
+
+Checked the new format is advertised via `vulkaninfo --show-formats` and
+tested via Vulkan CTS tests:
+  dEQP-VK.*a2r10g10b10_unorm*
+
+Signed-off-by: Leon Perianu <leon.perianu@imgtec.com>
+Reviewed-by: Frank Binns <frank.binns@imgtec.com>
+Acked-by: Ashish Chauhan ashish.chauhan@imgtec.com
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45741>
+---
+ src/imagination/vulkan/pvr_arch_formats.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/imagination/vulkan/pvr_arch_formats.c b/src/imagination/vulkan/pvr_arch_formats.c
+index cebe797a39ed..e458101e83ff 100644
+--- a/src/imagination/vulkan/pvr_arch_formats.c
++++ b/src/imagination/vulkan/pvr_arch_formats.c
+@@ -110,7 +110,7 @@ static const struct pvr_format pvr_format_table[] = {
+    FORMAT(A8B8G8R8_UINT,       U8U8U8U8,     VTR_),
+    FORMAT(A8B8G8R8_SINT,       S8S8S8S8,     VTR_),
+    FORMAT(A8B8G8R8_SRGB,       U8U8U8U8,     _TR_),
+-   FORMAT(B10G10R10A2_UNORM,   INVALID,      V___),
++   FORMAT(B10G10R10A2_UNORM,   A2R10B10G10,  VTR_),
+    FORMAT(B10G10R10A2_SNORM,   INVALID,      V___),
+    FORMAT(B10G10R10A2_USCALED, INVALID,      V___),
+    FORMAT(B10G10R10A2_SSCALED, INVALID,      V___),
+@@ -220,6 +220,7 @@ static const struct pvr_pbe_format pvr_pbe_format_table[] = {
+    FORMAT(A8B8G8R8_UINT, U8U8U8U8, UINT8),
+    FORMAT(A8B8G8R8_SINT, S8S8S8S8, SINT8),
+    FORMAT(A8B8G8R8_SRGB, U8U8U8U8, F16),
++   FORMAT(B10G10R10A2_UNORM, A2R10B10G10, F16),
+    FORMAT(B10G10R10A2_USCALED, INVALID, INVALID),
+    FORMAT(B10G10R10A2_SSCALED, INVALID, INVALID),
+    FORMAT(R10G10B10A2_UNORM, A2R10B10G10, F16),
+-- 
+GitLab
+

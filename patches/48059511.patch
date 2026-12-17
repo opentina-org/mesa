@@ -1,0 +1,49 @@
+From 4805951185faf2498eeecf883cea823704711e33 Mon Sep 17 00:00:00 2001
+From: Leon Perianu <leon.perianu@imgtec.com>
+Date: Wed, 9 Dec 2026 11:15:22 +0200
+Subject: [PATCH] pvr: handle null pCounterBuffers in transform feedback
+
+The Vulkan specs allow pCounterBuffers to be null in
+vkCmdBeginTransformFeedbackEXT and vkCmdEndTransformFeedbackEXT.
+
+dEQP fixes:
+dEQP-VK.transform_feedback.simple.resume_1_131072_null_counter_buffers
+dEQP-VK.transform_feedback.simple.resume_1_512_null_counter_buffers
+dEQP-VK.transform_feedback.simple.resume_1_256_null_counter_buffers
+dEQP-VK.transform_feedback.simple.resume_1_131072_null_ptrs_end_xfb
+dEQP-VK.transform_feedback.simple.resume_1_512_null_ptrs_end_xfb
+dEQP-VK.transform_feedback.simple.resume_1_256_null_ptrs_end_xfb
+
+Fixes: c374fb7308e ("pvr: add transform feedback entry points support")
+
+Signed-off-by: Leon Perianu <leon.perianu@imgtec.com>
+Reviewed-by: Frank Binns <frank.binns@imgtec.com>
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47252>
+
+Backport: omit upstream CI expectations that differ in 26.3.2.
+---
+diff --git a/src/imagination/vulkan/pvr_arch_xfb.c b/src/imagination/vulkan/pvr_arch_xfb.c
+index a5fd1e28a2fc..a4a1f641192b 100644
+--- a/src/imagination/vulkan/pvr_arch_xfb.c
++++ b/src/imagination/vulkan/pvr_arch_xfb.c
+@@ -869,7 +869,7 @@ void PVR_PER_ARCH(CmdBeginTransformFeedbackEXT)(
+ 
+       unsigned j = i - firstCounterBuffer;
+ 
+-      if (pCounterBuffers[j] != VK_NULL_HANDLE) {
++      if (pCounterBuffers && pCounterBuffers[j] != VK_NULL_HANDLE) {
+          VK_FROM_HANDLE(pvr_buffer, buffer, pCounterBuffers[j]);
+          uint64_t offset = pCounterBufferOffsets ? pCounterBufferOffsets[j] : 0;
+ 
+@@ -917,7 +917,7 @@ void PVR_PER_ARCH(CmdEndTransformFeedbackEXT)(
+ 
+       unsigned j = i - firstCounterBuffer;
+ 
+-      if (pCounterBuffers[j] != VK_NULL_HANDLE) {
++      if (pCounterBuffers && pCounterBuffers[j] != VK_NULL_HANDLE) {
+          VK_FROM_HANDLE(pvr_buffer, buffer, pCounterBuffers[j]);
+          uint64_t offset = pCounterBufferOffsets ? pCounterBufferOffsets[j] : 0;
+ 
+-- 
+GitLab
+
