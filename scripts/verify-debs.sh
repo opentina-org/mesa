@@ -96,8 +96,14 @@ if [[ -n "${ldd_err}" ]]; then
 fi
 
 log_info "[verify:${SUITE_NAME}] Checking Vulkan loader ICD enumeration (Lavapipe software smoke test)..."
-export PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1
-if ! vk_summary="$(vulkaninfo --summary 2>&1)"; then
+# PowerVR cannot enumerate DRM devices in a headless container. Check both
+# manifests, then restrict this software probe to the packaged Lavapipe ICD.
+icd_dir=/usr/share/vulkan/icd.d
+for icd in lvp powervr_mesa; do
+  manifest="${icd_dir}/${icd}_icd.aarch64.json"
+  [[ -s "${manifest}" ]] || die "Missing Vulkan driver manifest: ${manifest}"
+done
+if ! vk_summary="$(VK_DRIVER_FILES="${icd_dir}/lvp_icd.aarch64.json" vulkaninfo --summary 2>&1)"; then
   die "vulkaninfo --summary failed in ${SUITE_NAME}: ${vk_summary}"
 fi
 [[ "${vk_summary}" == *llvmpipe* ]] || \
