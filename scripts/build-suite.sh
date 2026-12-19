@@ -183,7 +183,11 @@ run_in_chroot() {
   sudo -n mount --bind /proc "${root_dir}/proc"
   sudo -n mount --bind /sys "${root_dir}/sys"
   sudo -n mount --bind /dev "${root_dir}/dev"
-  sudo -n mount --bind /dev/pts "${root_dir}/dev/pts"
+  # Detach the /dev bind from the host peer group so chroot mounts and
+  # unmounts below it never propagate to the host /dev/pts.
+  sudo -n mount --make-private "${root_dir}/dev"
+  sudo -n mount -t devpts -o newinstance,ptmxmode=0666,mode=620,gid=5 \
+    devpts "${root_dir}/dev/pts"
   sudo -n mount --bind -o ro "${REPO_ROOT}" "${root_dir}/work/repo"
   sudo -n mount --bind -o ro "${CACHE_DIR}" "${root_dir}/work/cache"
   sudo -n mount --bind -o ro "${SRC_DIR}" "${root_dir}/work/src"
